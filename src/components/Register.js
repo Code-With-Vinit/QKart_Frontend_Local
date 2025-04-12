@@ -7,7 +7,7 @@ import { config } from "../App";
 import Footer from "./Footer";
 import Header from "./Header";
 import "./Register.css";
-
+// hii
 const Register = () => {
   const { enqueueSnackbar } = useSnackbar();
 
