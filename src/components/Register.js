@@ -11,6 +11,10 @@ import "./Register.css";
 const Register = () => {
   const { enqueueSnackbar } = useSnackbar();
 
+  const[username,setUsername]=useState('');
+  const[password,setPassword]=useState('');
+  const[confirmPassword,setconfirmPassword]=useState('');
+
 
   // TODO: CRIO_TASK_MODULE_REGISTER - Implement the register function
   /**
@@ -36,6 +40,30 @@ const Register = () => {
    * }
    */
   const register = async (formData) => {
+   
+    // console.log(">>>",formData);
+    const { username, password } = formData;
+
+    console.log(">>>",username,password,confirmPassword);
+
+    if(password===confirmPassword)
+    {
+      axios.post(`${config.endpoint}/auth/register`, {
+        username,password
+      })
+      .then((response) => {
+        console.log('Success:', response.data);
+      })
+      .catch((error) => {
+        console.error('Error:', error.response?.data || error.message);
+      });
+    }
+    else{
+      alert("password does not match");
+    }
+     
+    
+
   };
 
   // TODO: CRIO_TASK_MODULE_REGISTER - Implement user input validation logic
@@ -78,6 +106,9 @@ const Register = () => {
             name="username"
             placeholder="Enter Username"
             fullWidth
+            onChange={(e)=>{
+              setUsername(e.target.value);
+            }}
           />
           <TextField
             id="password"
@@ -88,6 +119,9 @@ const Register = () => {
             helperText="Password must be atleast 6 characters length"
             fullWidth
             placeholder="Enter a password with minimum 6 characters"
+            onChange={(e)=>{
+              setPassword(e.target.value);
+            }}
           />
           <TextField
             id="confirmPassword"
@@ -96,8 +130,11 @@ const Register = () => {
             name="confirmPassword"
             type="password"
             fullWidth
+            onChange={(e)=>{
+              setconfirmPassword(e.target.value);
+            }}
           />
-           <Button className="button" variant="contained">
+           <Button className="button" variant="contained" onClick={register}>
             Register Now
            </Button>
           <p className="secondary-action">
