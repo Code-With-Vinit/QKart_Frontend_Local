@@ -1,4 +1,5 @@
 import Register from "./components/Register";
+// import Login from "./components/Login";
 import ipConfig from "./ipConfig.json";
 
 export const config = {
@@ -8,7 +9,8 @@ export const config = {
 function App() {
   return (
     <div className="App">
-          <Register />
+          {/* <Register /> */}
+          <Login />
     </div>
   );
 }
