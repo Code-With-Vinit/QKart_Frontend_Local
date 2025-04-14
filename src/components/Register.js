@@ -7,6 +7,7 @@ import { config } from "../App";
 import Footer from "./Footer";
 import Header from "./Header";
 import "./Register.css";
+import { useHistory, Link } from "react-router-dom";
 
 const Register = () => {
   const { enqueueSnackbar } = useSnackbar();
@@ -41,6 +42,7 @@ const Register = () => {
    * }
    */
   const register = async (formData) => {
+<<<<<<< ours
          
    
     // console.log(">>>",formData);
@@ -103,6 +105,10 @@ const Register = () => {
   };
 
   // TODO: CRIO_TASK_MODULE_REGISTER - Implement user input validation logic
+=======
+  };
+
+>>>>>>> theirs
   /**
    * Validate the input values so that any bad or illegal values are not passed to the backend.
    *
@@ -197,6 +203,7 @@ const Register = () => {
             name="confirmPassword"
             type="password"
             fullWidth
+<<<<<<< ours
             onChange={(e)=>{
               setconfirmPassword(e.target.value);
             }}
@@ -212,11 +219,21 @@ const Register = () => {
              <a className="link" href="#">
               Login here
              </a>
+=======
+          />
+          <p className="secondary-action">
+            Already have an account?{" "}
+>>>>>>> theirs
           </p>
         </Stack>
       </Box>
       <Footer />
     </Box>
   );
+<<<<<<< ours
  };
+=======
+};
+
+>>>>>>> theirs
 export default Register;
