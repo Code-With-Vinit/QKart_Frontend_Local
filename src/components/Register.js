@@ -7,13 +7,14 @@ import { config } from "../App";
 import Footer from "./Footer";
 import Header from "./Header";
 import "./Register.css";
-// hii
+
 const Register = () => {
   const { enqueueSnackbar } = useSnackbar();
 
   const[username,setUsername]=useState('');
   const[password,setPassword]=useState('');
   const[confirmPassword,setconfirmPassword]=useState('');
+  const[loading,setLoading]=useState(false);
 
 
   // TODO: CRIO_TASK_MODULE_REGISTER - Implement the register function
@@ -40,27 +41,62 @@ const Register = () => {
    * }
    */
   const register = async (formData) => {
+         
    
     // console.log(">>>",formData);
-    const { username, password } = formData;
+    // const { username, password } = formData;
 
-    console.log(">>>",username,password,confirmPassword);
+    // console.log(">>>",formData.username,formData.password,confirmPassword);
 
-    if(password===confirmPassword)
+    // try{
+    //   axios.post(`${config.endpoint}/auth/register`, {
+    //     username: formData.username,
+    //     password: formData.password,
+    //   })
+    //   .then((response) => {
+    //     console.log('Success:', response.data);
+    //   })
+    //   .catch((error) => {
+    //     console.error('Error:', error.response?.data || error.message);
+    //   });
+    // }
+    // catch(e){
+    //   alert("password does not match");
+    // }
+
+    if(!validateInput(formData))
     {
-      axios.post(`${config.endpoint}/auth/register`, {
-        username,password
-      })
-      .then((response) => {
-        console.log('Success:', response.data);
-      })
-      .catch((error) => {
-        console.error('Error:', error.response?.data || error.message);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    <CircularProgress color="success" />
+
+
+    try {
+      const response = await axios.post(`${config.endpoint}/auth/register`,{
+        username,
+        password,
       });
+      enqueueSnackbar("Registered successfully", { variant: "success" });
+      // console.log("Success:", response.data);
+    } catch (error) {
+      
+      if(error.response && error.response.status===400)
+      {
+        enqueueSnackbar(`Error: ${error.response.data.message}`,{ variant: "error" });
+      }
+      else
+      {
+        enqueueSnackbar("Something went wrong. Check that the backend is running, reachable and returns valid JSON.",{ variant: "error" });
+      }
+      
     }
-    else{
-      alert("password does not match");
-    }
+    finally {
+        setLoading(false); // stop loader
+      }
+    
      
     
 
@@ -85,6 +121,37 @@ const Register = () => {
    * -    Check that confirmPassword field has the same value as password field - Passwords do not match
    */
   const validateInput = (data) => {
+
+    const {username, password, confirmPassword}=data;
+
+    if(username==='')
+    {
+      enqueueSnackbar("Username is a required field", { variant: "warning" });
+      return false;
+    }
+    else if(username.length<6)
+    {
+      enqueueSnackbar("Username must be at least 6 characters", { variant: "warning" });
+      return false;
+    }
+    else if(password==='')
+    {
+      enqueueSnackbar("Password is a required field", { variant: "warning" });
+      return false;
+    }
+    else if(password.length<6)
+    {
+      enqueueSnackbar("Password must be at least 6 characters", { variant: "warning" });
+      return false;
+    }
+    else if(password!==confirmPassword)
+    {
+      enqueueSnackbar("Passwords do not match", { variant: "warning" });
+      return false;
+    }
+
+    return true;
+
   };
 
   return (
@@ -134,8 +201,11 @@ const Register = () => {
               setconfirmPassword(e.target.value);
             }}
           />
-           <Button className="button" variant="contained" onClick={register}>
-            Register Now
+           <Button className="button" variant="contained" onClick={() =>
+              register({ username, password, confirmPassword })
+            }
+            disabled={loading}>
+            {loading ? <CircularProgress size={24} color="inherit" /> : "Register Now"}
            </Button>
           <p className="secondary-action">
             Already have an account?{" "}
@@ -148,6 +218,5 @@ const Register = () => {
       <Footer />
     </Box>
   );
-};
-
+ };
 export default Register;
