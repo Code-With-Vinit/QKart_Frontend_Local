@@ -9,6 +9,7 @@ import theme from "./theme";
 
 ReactDOM.render(
   <React.StrictMode>
+    <ThemeProvider theme={theme}>
         <SnackbarProvider
           maxSnack={1}
           anchorOrigin={{
@@ -19,6 +20,7 @@ ReactDOM.render(
         >
           <App />
         </SnackbarProvider>
+    </ThemeProvider>
   </React.StrictMode>,
    document.getElementById('root')
 );
