@@ -11,6 +11,10 @@ import "./Login.css";
 
 const Login = () => {
   const { enqueueSnackbar } = useSnackbar();
+  const[username,setUsername]=useState('');
+  const[password,setPassword]=useState('');
+  const[loading,setLoading]=useState(false);
+
 
   // TODO: CRIO_TASK_MODULE_LOGIN - Fetch the API response
   /**
@@ -38,6 +42,46 @@ const Login = () => {
    *
    */
   const login = async (formData) => {
+
+
+    if(!validateInput(formData))
+    {
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    <CircularProgress color="success" />
+
+
+    try {
+      const response = await axios.post(`${config.endpoint}/auth/login`,{
+        username,
+        password,
+      });
+      enqueueSnackbar("Logged in successfully", { variant: "success" });
+      // console.log("Success:", response.data);
+    } catch (error) {
+      
+      if(error.response && error.response.status===400)
+      {
+        enqueueSnackbar(`Error: ${error.response.data.message}`,{ variant: "error" });
+      }
+      else
+      {
+        enqueueSnackbar("Something went wrong. Check that the backend is running, reachable and returns valid JSON.",{ variant: "error" });
+      }
+      
+    }
+    finally {
+        setLoading(false); // stop loader
+      }
+    
+     
+    
+
+
+
   };
 
   // TODO: CRIO_TASK_MODULE_LOGIN - Validate the input
@@ -56,6 +100,22 @@ const Login = () => {
    * -    Check that password field is not an empty value - "Password is a required field"
    */
   const validateInput = (data) => {
+
+    const {username, password}=data;
+
+    if(username==='')
+    {
+      enqueueSnackbar("Username is a required field", { variant: "warning" });
+      return false;
+    }
+    else if(password==='')
+    {
+      enqueueSnackbar("Password is a required field", { variant: "warning" });
+      return false;
+    }
+
+    return true;
+
   };
 
   // TODO: CRIO_TASK_MODULE_LOGIN - Persist user's login information
@@ -86,7 +146,56 @@ const Login = () => {
     >
       <Header hasHiddenAuthButtons />
       <Box className="content">
-        <Stack spacing={2} className="form">
+      <Stack spacing={2} className="form">
+          <h2 className="title">Login</h2>
+          <TextField
+            id="username"
+            label="Username"
+            variant="outlined"
+            title="Username"
+            name="username"
+            placeholder="Enter Username"
+            fullWidth
+            onChange={(e)=>{
+              setUsername(e.target.value);
+            }}
+          />
+          <TextField
+            id="password"
+            variant="outlined"
+            label="Password"
+            name="password"
+            type="password"
+            // helperText="Password must be atleast 6 characters length"
+            fullWidth
+            placeholder="Enter a password with minimum 6 characters"
+            onChange={(e)=>{
+              setPassword(e.target.value);
+            }}
+          />
+          {/* <TextField
+            id="confirmPassword"
+            variant="outlined"
+            label="Confirm Password"
+            name="confirmPassword"
+            type="password"
+            fullWidth
+            onChange={(e)=>{
+              setconfirmPassword(e.target.value);
+            }}
+          /> */}
+           <Button className="button" variant="contained" onClick={() =>
+              login({ username, password})
+            }
+            disabled={loading}>
+            {loading ? <CircularProgress size={24} color="inherit" /> : "Login to Qkart"}
+           </Button>
+          <p className="secondary-action">
+            Don't have an account?{" "}
+             <a className="link" href="#">
+              Register Now
+             </a>
+          </p>
         </Stack>
       </Box>
       <Footer />
