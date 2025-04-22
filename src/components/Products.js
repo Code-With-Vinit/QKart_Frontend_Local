@@ -121,7 +121,7 @@ const Products = () => {
    * API endpoint - "GET /products/search?value=<search-query>"
    *
    */
-  // console.log(filteredProducts);
+  // doing 
   const performSearch = async (text) => {
 
       setLoading(true);
