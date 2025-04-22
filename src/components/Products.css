@@ -50,6 +50,7 @@
 
 .search-desktop {
   display: none !important;
+  max-width: 33%;
 }
 
 @media screen and (min-width: 768px) {

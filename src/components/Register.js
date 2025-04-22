@@ -17,6 +17,8 @@ const Register = () => {
   const[confirmPassword,setconfirmPassword]=useState('');
   const[loading,setLoading]=useState(false);
 
+  const history = useHistory();
+
 
   // TODO: CRIO_TASK_MODULE_REGISTER - Implement the register function
   /**
@@ -65,23 +67,17 @@ const Register = () => {
     //   alert("password does not match");
     // }
 
-    if(!validateInput(formData))
+    if(validateInput(formData))
     {
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-    <CircularProgress color="success" />
-
-
     try {
+      setLoading(true);
       const response = await axios.post(`${config.endpoint}/auth/register`,{
         username,
         password,
       });
       enqueueSnackbar("Registered successfully", { variant: "success" });
-      // console.log("Success:", response.data);
+      history.push("/login");
+      // console.log("Success:", response.data); 
     } catch (error) {
       
       if(error.response && error.response.status===400)
@@ -97,10 +93,8 @@ const Register = () => {
     finally {
         setLoading(false); // stop loader
       }
+    }
     
-     
-    
-
   };
 
   // TODO: CRIO_TASK_MODULE_REGISTER - Implement user input validation logic
@@ -208,11 +202,25 @@ const Register = () => {
             disabled={loading}>
             {loading ? <CircularProgress size={24} color="inherit" /> : "Register Now"}
            </Button>
+
+           {/* { loading ? <Box display="flex" justifyContent="center" alignItems="center">
+                      <CircularProgress size={25} color="primary"/>
+           </Box>
+           :
+           <Button className="button" variant="contained"
+            onClick={()=> {
+              register({ username, password, confirmPassword })
+              }
+            }>
+            Register Now
+           </Button>} */}
+
           <p className="secondary-action">
             Already have an account?{" "}
-             <a className="link" href="#">
+             {/* <a className="link" href="#">
               Login here
-             </a>
+             </a> */}
+             <Link className="link" to="/login">Login here</Link>
           </p>
         </Stack>
       </Box>

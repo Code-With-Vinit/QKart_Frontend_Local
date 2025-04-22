@@ -5,6 +5,8 @@ import {
   InputAdornment,
   TextField,
 } from "@mui/material";
+import { grid } from "@mui/system";
+// import Link from '@mui/joy/Link';
 import { Box } from "@mui/system";
 import axios from "axios";
 import { useSnackbar } from "notistack";
@@ -12,6 +14,7 @@ import React, { useEffect, useState } from "react";
 import { config } from "../App";
 import Footer from "./Footer";
 import Header from "./Header";
+import ProductCard from "./ProductCard"
 import "./Products.css";
 
 // Definition of Data Structures used
@@ -28,6 +31,17 @@ import "./Products.css";
 
 
 const Products = () => {
+
+  const { enqueueSnackbar } = useSnackbar();
+
+  const[loading,setLoading]=useState(false);
+  const[products,setProducts]=useState([]);
+  const[filteredProducts,setFilteredProducts]=useState([]);
+  const[debounceTimeout,setDebounceTimeout]= useState(null);
+
+  useEffect(() => {
+    performAPICall();
+  }, []);
 
   // TODO: CRIO_TASK_MODULE_PRODUCTS - Fetch products data and store it
   /**
@@ -67,6 +81,30 @@ const Products = () => {
    * }
    */
   const performAPICall = async () => {
+
+    try {
+      setLoading(true);
+      const response = await axios.get(`${config.endpoint}/products`);
+      // console.log("Success:", response.data);
+      setProducts(response.data);
+      setFilteredProducts(response.data);
+    } 
+    catch (error) {
+      
+      if(error.response && error.response.status===400)
+      {
+        enqueueSnackbar(`Error: ${error.response.data.message}`,{ variant: "error" });
+      }
+      else
+      {
+        enqueueSnackbar("Something went wrong. Check that the backend is running, reachable and returns valid JSON.",{ variant: "error" });
+      }
+      
+    }
+    finally {
+        setLoading(false); // stop loader
+      }
+
   };
 
   // TODO: CRIO_TASK_MODULE_PRODUCTS - Implement search logic
@@ -83,7 +121,40 @@ const Products = () => {
    * API endpoint - "GET /products/search?value=<search-query>"
    *
    */
+  // console.log(filteredProducts);
   const performSearch = async (text) => {
+
+      setLoading(true);
+      try{
+          const response= await axios.get(`${config.endpoint}/products/search?value=${text}`);
+          // console.log(response.data);
+          setFilteredProducts(response.data);
+      }
+      catch(error)
+      {
+        if(error.response && error.response.status===404)
+        {
+          // enqueueSnackbar(`Error: ${error.response.data.message}`,{ variant: "error" });
+          setFilteredProducts([]);
+        }
+        else if(error.response && error.response.status===500)
+        {
+          enqueueSnackbar(`Error: ${error.response.data.message}`,{ variant: "error" });
+          // enqueueSnackbar("Something went wrong. Check that the backend is running, reachable and returns valid JSON.",{ variant: "error" });
+          setFilteredProducts(products);
+        }
+        else
+        {
+          enqueueSnackbar(`Something went wrong`,{ variant: "error" });
+        }
+
+      }
+      finally{
+        setLoading(false);
+
+      }
+
+
   };
 
   // TODO: CRIO_TASK_MODULE_PRODUCTS - Optimise API calls with debounce search implementation
@@ -99,6 +170,18 @@ const Products = () => {
    *
    */
   const debounceSearch = (event, debounceTimeout) => {
+    const value=event.target.value;
+    if(debounceTimeout)
+    {
+      clearTimeout(debounceTimeout);
+    }
+
+    const timeOut= setTimeout(async ()=>{
+        await performSearch(value);
+    },500)
+
+    setDebounceTimeout(timeOut);
+
   };
 
 
@@ -112,6 +195,22 @@ const Products = () => {
       <Header>
         {/* TODO: CRIO_TASK_MODULE_PRODUCTS - Display search bar in the header for Products page */}
 
+        <TextField
+        className="search-desktop"
+        size="small"
+        fullWidth
+        InputProps={{
+          className:"search",
+          endAdornment: (
+            <InputAdornment position="end">
+              <Search color="primary" />
+            </InputAdornment>
+          ),
+        }}
+        placeholder="Search for items/categories"
+        name="search"
+        onChange={(e)=>{debounceSearch(e,debounceTimeout)}}
+      />
       </Header>
 
       {/* Search view for mobiles */}
@@ -137,6 +236,34 @@ const Products = () => {
                to your door step
              </p>
            </Box>
+              {loading? (<Box>
+                <CircularProgress variant="indeterminate" />
+                <h4>Loading Products</h4>
+              </Box>)
+              :
+                (
+                <Grid container margin="1rem" padding="1rem" spacing={2}>
+                  {filteredProducts.length ? 
+                          (filteredProducts.map((product)=>{
+                            return <Grid item xs={6} md={3} key={product._id}>
+                                   
+                                <ProductCard 
+                                  product={product}
+                                  // handleAddToCart={()=>addtoCart()}
+                                />
+                                
+                            </Grid>
+
+                          }))
+                    :     <Box>
+
+                              <SentimentDissatisfied color="action"/>
+                              <h4 style={{color: "#636363"}}>No Products Found</h4>
+
+                          </Box>
+                  }
+                </Grid>
+                )}
          </Grid>
        </Grid>
       <Footer />

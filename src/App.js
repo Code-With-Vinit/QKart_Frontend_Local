@@ -2,7 +2,7 @@
 import Login from "./components/Login";
 import Register from "./components/Register";
 import ipConfig from "./ipConfig.json";
-import { Route, Switch } from "react-router-dom";
+import {BrowserRouter, Route, Switch } from "react-router-dom";
 import Products from "./components/Products";
 
 export const config = {
@@ -12,8 +12,15 @@ export const config = {
 function App() {
   return (
     <div className="App">
-          {/* <Register /> */}
-          <Login />
+
+        <BrowserRouter>
+                <Switch>
+                    <Route exact path="/" component={Products}/>
+                    <Route exact path="/register" component={Register}/>
+                    <Route exact path="/login" component={Login}/>
+                </Switch>
+        </BrowserRouter>
+        
     </div>
   );
 }

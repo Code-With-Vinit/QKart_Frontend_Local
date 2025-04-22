@@ -2,7 +2,7 @@ import { Button, CircularProgress, Stack, TextField } from "@mui/material";
 import { Box } from "@mui/system";
 import axios from "axios";
 import { useSnackbar } from "notistack";
-import React, { useState } from "react";
+import React, { useState ,useEffect,useRef} from "react";
 import { useHistory, Link } from "react-router-dom";
 import { config } from "../App";
 import Footer from "./Footer";
@@ -11,9 +11,29 @@ import "./Login.css";
 
 const Login = () => {
   const { enqueueSnackbar } = useSnackbar();
+
+  const history = useHistory();
+
+  const isMounted = useRef(true);
+
+  useEffect(() => {
+    return () => {
+      isMounted.current = false; // Set to false on unmount
+    };
+  }, []);
+
+
   const[username,setUsername]=useState('');
   const[password,setPassword]=useState('');
   const[loading,setLoading]=useState(false);
+
+  
+
+  if(localStorage.getItem('token'))
+  {
+    history.push("/");
+
+  }
 
 
   // TODO: CRIO_TASK_MODULE_LOGIN - Fetch the API response
@@ -41,12 +61,16 @@ const Login = () => {
    * }
    *
    */
+  
   const login = async (formData) => {
 
 
     if(!validateInput(formData))
     {
-      setLoading(false);
+      if (isMounted.current) 
+      {
+        setLoading(false);
+      }
       return;
     }
 
@@ -61,20 +85,27 @@ const Login = () => {
       });
       enqueueSnackbar("Logged in successfully", { variant: "success" });
       // console.log("Success:", response.data);
+      persistLogin(response.data.token,response.data.username,response.data.balance);
+      
+      history.push("/");
+
+      
     } catch (error) {
-      
-      if(error.response && error.response.status===400)
-      {
-        enqueueSnackbar(`Error: ${error.response.data.message}`,{ variant: "error" });
-      }
-      else
-      {
-        enqueueSnackbar("Something went wrong. Check that the backend is running, reachable and returns valid JSON.",{ variant: "error" });
-      }
-      
+      if (isMounted.current) {
+          if(error.response && error.response.status===400)
+          {
+            enqueueSnackbar(`Error: ${error.response.data.message}`,{ variant: "error" });
+          }
+          else
+          {
+            enqueueSnackbar("Something went wrong. Check that the backend is running, reachable and returns valid JSON.",{ variant: "error" });
+          }
+    }
     }
     finally {
-        setLoading(false); // stop loader
+      if (isMounted.current){
+      setLoading(false);// stop loader
+      }
       }
     
      
@@ -135,6 +166,11 @@ const Login = () => {
    * -    `balance` field in localStorage can be used to store the balance amount in the user's wallet
    */
   const persistLogin = (token, username, balance) => {
+      
+    localStorage.setItem('token',token);
+    localStorage.setItem('username',username);
+    localStorage.setItem('balance',balance);
+
   };
 
   return (
@@ -192,9 +228,7 @@ const Login = () => {
            </Button>
           <p className="secondary-action">
             Don't have an account?{" "}
-             <a className="link" href="#">
-              Register Now
-             </a>
+             <Link className="link" to="/register">Register Now</Link>
           </p>
         </Stack>
       </Box>
