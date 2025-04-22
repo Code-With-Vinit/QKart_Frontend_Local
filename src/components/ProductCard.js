@@ -24,12 +24,13 @@ const ProductCard = ({ product, handleAddToCart }) => {
 // "image":"https://crio-directus-assets.s3.ap-south-1.amazonaws.com/ff071a1c-1099-48f9-9b03-f858ccc53832.png",
 // "_id":"PmInA797xJhMIPti"
 // }
-console.log(product);
+// console.log(product);
 
   return (
     <Card  sx={{ maxWidth:250 }}>
       <CardMedia
         sx={{ height: 200 }}
+        component="img"
         image={product.image}
         title={product.name}
       />
