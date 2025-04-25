@@ -1,6 +1,8 @@
 
 import Login from "./components/Login";
 import Register from "./components/Register";
+import Checkout from "./components/Checkout";
+import Thanks from "./components/Thanks";
 import ipConfig from "./ipConfig.json";
 import {BrowserRouter, Route, Switch } from "react-router-dom";
 import Products from "./components/Products";
@@ -18,6 +20,8 @@ function App() {
                     <Route exact path="/" component={Products}/>
                     <Route exact path="/register" component={Register}/>
                     <Route exact path="/login" component={Login}/>
+                    <Route exact path="/checkout" component={Checkout} />
+                    <Route exact path="/thanks" component={Thanks} />
                 </Switch>
         </BrowserRouter>
         
