@@ -48,6 +48,19 @@ import "./Cart.css";
  *
  */
 export const generateCartItemsFrom = (cartData, productsData) => {
+
+  if(!cartData)
+  {
+    return;
+  }
+
+  const cartItem=cartData.map((item)=>({
+    ...item,
+    ...productsData.find((product)=>item.productId===product._id)
+  }))
+
+  return cartItem;
+
 };
 
 /**
@@ -61,6 +74,16 @@ export const generateCartItemsFrom = (cartData, productsData) => {
  *
  */
 export const getTotalCartValue = (items = []) => {
+
+    if(!items.length)
+    {
+      return 0;
+    }
+
+    const total=items
+    .map((item)=>item.qty*item.cost)
+    .reduce((total,n)=>total+n);
+    return total;
 };
 
 
@@ -82,7 +105,14 @@ const ItemQuantity = ({
   value,
   handleAdd,
   handleDelete,
+  isReadOnly=false,
 }) => {
+
+  if(isReadOnly)
+  {
+    return <Box> Qty : {value}</Box>
+  }
+
   return (
     <Stack direction="row" alignItems="center">
       <IconButton size="small" color="primary" onClick={handleDelete}>
@@ -116,7 +146,10 @@ const Cart = ({
   products,
   items = [],
   handleQuantity,
+  isReadOnly=false
 }) => {
+  const history=useHistory();
+  const token=localStorage.getItem("token");
 
   if (!items.length) {
     return (
@@ -129,43 +162,204 @@ const Cart = ({
     );
   }
 
-  return (
-    <>
-      <Box className="cart">
-        {/* TODO: CRIO_TASK_MODULE_CART - Display view for each cart item with non-zero quantity */}
-        <Box
-          padding="1rem"
-          display="flex"
-          justifyContent="space-between"
-          alignItems="center"
-        >
-          <Box color="#3C3C3C" alignSelf="center">
-            Order total
-          </Box>
-          <Box
-            color="#3C3C3C"
-            fontWeight="700"
-            fontSize="1.5rem"
-            alignSelf="center"
-            data-testid="cart-total"
-          >
-            ${getTotalCartValue(items)}
-          </Box>
-        </Box>
+//   return (
+//     <>
+//       <Box className="cart">
+//         {/* TODO: CRIO_TASK_MODULE_CART - Display view for each cart item with non-zero quantity */}
+//         {items.map((item)=>(
+//           <Box key={item.productId}>
+//             {item.qty > 0 ? (
+//               <Box display="flex" alignItems="flex-start" padding="1rem">
+//                 <Box className="image-container">
+//                   <img
+//                     src={item.image}
+//                     alt={item.name}
+//                     width="100%"
+//                     height="100%"
+//                   />
+//                 </Box>
+//                 <Box
+//                   display="flex"
+//                   flexDirection="column"
+//                   justifyContent="space-between"
+//                   height="6rem"
+//                   padding="1rem"
+//                 >
+//                   <div>{item.name}</div>
+//                   <Box
+//                     display="flex"
+//                     justifyContent="space-between"
+//                     alignItems="center"
+//                   >
+//                     <ItemQuantity
+//                       isReadOnly={isReadOnly}
+//                       value={item.qty}
+//                       handleAdd={async()=>{
+//                         await handleQuantity(
+//                           token,
+//                           items,
+//                           products,
+//                           item.productId,
+//                           item.qty+1
+//                         );
+//                       }}
+//                       handleDelete={async()=>{
+//                         await handleQuantity(
+//                           token,
+//                           items,
+//                           products,
+//                           item.productId,
+//                           item.qty-1
+//                         );
+//                       }}
+//                     />
+//                     <Box padding="0.5rem" fontWeight="700">
+//                       ${item.cost}
+//                     </Box>
+//                   </Box>
+//                 </Box>
+//               </Box>
+              
+//           </Box>
+//           )} )}
+        
 
-        <Box display="flex" justifyContent="flex-end" className="cart-footer">
-          <Button
-            color="primary"
-            variant="contained"
-            startIcon={<ShoppingCart />}
-            className="checkout-btn"
-          >
-            Checkout
-          </Button>
+//         <Box
+//           padding="1rem"
+//           display="flex"
+//           justifyContent="space-between"
+//           alignItems="center"
+//         >
+//           <Box color="#3C3C3C" alignSelf="center">
+//             Order total
+//           </Box>
+//           <Box
+//             color="#3C3C3C"
+//             fontWeight="700"
+//             fontSize="1.5rem"
+//             alignSelf="center"
+//             data-testid="cart-total"
+//           >
+//             ${getTotalCartValue(items)}
+//           </Box>
+//         </Box>
+
+//         <Box display="flex" justifyContent="flex-end" className="cart-footer">
+//           <Button
+//             color="primary"
+//             variant="contained"
+//             startIcon={<ShoppingCart />}
+//             className="checkout-btn"
+//           >
+//             Checkout
+//           </Button>
+//         </Box>
+//       </Box>
+//     </>
+//   );
+//   };
+
+// export default Cart;
+
+
+
+return (
+  <>
+    <Box className="cart">
+      {/* Display each cart item with non-zero quantity */}
+      {items.map((item) => (
+        item.qty > 0 && (
+          <Box key={item.productId} display="flex" alignItems="flex-start" padding="1rem">
+            <Box className="image-container">
+              <img
+                src={item.image}
+                alt={item.name}
+                width="100%"
+                height="100%"
+              />
+            </Box>
+            <Box
+              display="flex"
+              flexDirection="column"
+              justifyContent="space-between"
+              height="6rem"
+              padding="1rem"
+            >
+              <div>{item.name}</div>
+              <Box
+                display="flex"
+                justifyContent="space-between"
+                alignItems="center"
+              >
+                <ItemQuantity
+                  isReadOnly={isReadOnly}
+                  value={item.qty}
+                  handleAdd={async () => {
+                    await handleQuantity(
+                      token,
+                      items,
+                      products,
+                      item.productId,
+                      item.qty + 1
+                    );
+                  }}
+                  handleDelete={async () => {
+                    await handleQuantity(
+                      token,
+                      items,
+                      products,
+                      item.productId,
+                      item.qty - 1
+                    );
+                  }}
+                />
+                <Box padding="0.5rem" fontWeight="700">
+                  ${item.cost}
+                </Box>
+              </Box>
+            </Box>
+          </Box>
+        )
+      ))}
+
+      {/* Total value of cart */}
+      <Box
+        padding="1rem"
+        display="flex"
+        justifyContent="space-between"
+        alignItems="center"
+      >
+        <Box color="#3C3C3C" alignSelf="center">
+          Order total
+        </Box>
+        <Box
+          color="#3C3C3C"
+          fontWeight="700"
+          fontSize="1.5rem"
+          alignSelf="center"
+          data-testid="cart-total"
+        >
+          ${getTotalCartValue(items)}
         </Box>
       </Box>
-    </>
-  );
+
+      {/* Checkout button */}
+      <Box display="flex" justifyContent="flex-end" className="cart-footer">
+        <Button
+          color="primary"
+          variant="contained"
+          startIcon={<ShoppingCart />}
+          className="checkout-btn"
+          onClick={
+            () => history.push("/checkout")
+          }
+        >
+          Checkout
+        </Button>
+      </Box>
+    </Box>
+  </>
+);
 };
 
 export default Cart;

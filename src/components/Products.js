@@ -16,6 +16,8 @@ import Footer from "./Footer";
 import Header from "./Header";
 import ProductCard from "./ProductCard"
 import "./Products.css";
+import Cart, { generateCartItemsFrom } from "./Cart";
+import { Warning } from "@mui/icons-material";
 
 // Definition of Data Structures used
 /**
@@ -46,10 +48,21 @@ const Products = () => {
   const[products,setProducts]=useState([]);
   const[filteredProducts,setFilteredProducts]=useState([]);
   const[debounceTimeout,setDebounceTimeout]= useState(null);
+  const [items, setItems] = useState([]);
 
   useEffect(() => {
     performAPICall();
   }, []);
+
+
+  const token=localStorage.getItem("token");
+  
+  useEffect(() => {
+    fetchCart(token)
+    .then((cartData)=>generateCartItemsFrom(cartData,products))
+    .then((cartItems)=>setItems(cartItems));
+  }, [products]);
+
 
   // TODO: CRIO_TASK_MODULE_PRODUCTS - Fetch products data and store it
   /**
@@ -159,7 +172,6 @@ const Products = () => {
       }
       finally{
         setLoading(false);
-
       }
 
 
@@ -232,6 +244,14 @@ const Products = () => {
 
     try {
       // TODO: CRIO_TASK_MODULE_CART - Pass Bearer token inside "Authorization" header to get data from "GET /cart" API and return the response data
+        const response= await axios.get(`${config.endpoint}/cart`, {
+          headers: {
+            'Authorization': `Bearer ${token}` 
+          }
+        })
+        console.log(response.data);
+        setItems(response.data);
+        return (response.data);
     } catch (e) {
       if (e.response && e.response.status === 400) {
         enqueueSnackbar(e.response.data.message, { variant: "error" });
@@ -262,6 +282,7 @@ const Products = () => {
    *
    */
   const isItemInCart = (items, productId) => {
+    return items.findIndex((item)=>item.productId===productId)!==-1;
   };
 
   /**
@@ -308,7 +329,94 @@ const Products = () => {
     qty,
     options = { preventDuplicate: false }
   ) => {
+
+    if(!token)
+    {
+      enqueueSnackbar("please log in to add items to the cart",{
+        variant:"Warning",
+      });
+      return;
+    }
+    if(options.preventDuplicate && isItemInCart(items,productId))
+    {
+      enqueueSnackbar("item already in cart.Use the cart sidebar to update quantity or remove item",{
+        variant:"Warning",
+      });
+      return;
+    }
+
+    try{
+      const response=await axios.post(`${config.endpoint}/cart`,
+      {
+        productId,qty
+      },
+      {
+        headers:
+        {
+          Authorization:`Bearer ${token}`
+        }
+      }
+      )
+      const cartItems=generateCartItemsFrom(response.data,products);
+      setItems(cartItems);
+    }
+    catch(error)
+    {
+      if(error.response)
+      {
+        enqueueSnackbar(error.response.data.message,{variant:'error'});
+      }
+      else
+      {
+        enqueueSnackbar("Could not fetch the products.Check if the backend is running",{variant:'error'});
+      }
+    }
   };
+
+  const displayProducts=()=>
+  {
+    return <>
+    <Grid container>
+    <Grid item className="product-grid">
+      <Box className="hero">
+        <p className="hero-heading">
+          India’s <span className="hero-highlight">FASTEST DELIVERY</span>{" "}
+          to your door step
+        </p>
+      </Box>
+         {loading? (<Box>
+           <CircularProgress variant="indeterminate" />
+           <h4>Loading Products</h4>
+         </Box>)
+         :
+           (
+           <Grid container margin="1rem" padding="1rem" spacing={2}>
+             {filteredProducts.length ? 
+                     (filteredProducts.map((product)=>{
+                       return <Grid item xs={6} md={3} key={product._id}>
+                              
+                           <ProductCard 
+                             product={product}
+                             handleAddToCart={()=>addToCart(token,items,products,product._id,1,{preventDuplicate:true})}
+                           />
+                           
+                       </Grid>
+
+                     }))
+               :     <Box>
+
+                         <SentimentDissatisfied color="action"/>
+                         <h4 style={{color: "#636363"}}>No Products Found</h4>
+
+                     </Box>
+             }
+           </Grid>
+           )}
+    </Grid>
+  </Grid>
+  </>
+
+  }
 
 
   return (
@@ -349,44 +457,31 @@ const Products = () => {
         placeholder="Search for items/categories"
         name="search"
       />
-       <Grid container>
-         <Grid item className="product-grid">
-           <Box className="hero">
-             <p className="hero-heading">
-               India’s <span className="hero-highlight">FASTEST DELIVERY</span>{" "}
-               to your door step
-             </p>
-           </Box>
-              {loading? (<Box>
-                <CircularProgress variant="indeterminate" />
-                <h4>Loading Products</h4>
-              </Box>)
-              :
-                (
-                <Grid container margin="1rem" padding="1rem" spacing={2}>
-                  {filteredProducts.length ? 
-                          (filteredProducts.map((product)=>{
-                            return <Grid item xs={6} md={3} key={product._id}>
-                                   
-                                <ProductCard 
-                                  product={product}
-                                  // handleAddToCart={()=>addtoCart()}
-                                />
-                                
-                            </Grid>
 
-                          }))
-                    :     <Box>
-
-                              <SentimentDissatisfied color="action"/>
-                              <h4 style={{color: "#636363"}}>No Products Found</h4>
-
-                          </Box>
-                  }
+        <Grid container>
+          <Grid container>
+            {localStorage.getItem("token") ?
+            (
+            <Grid container>
+                <Grid item xs={12} md={9}>
+                   {displayProducts()}
                 </Grid>
-                )}
-         </Grid>
-       </Grid>
+                <Grid item xs={12} md={3}>
+                  <Cart 
+                  products={products}
+                  items={items}
+                  handleQuantity={addToCart}
+                  />
+                </Grid>
+            </Grid>
+            )
+            :
+            (
+              displayProducts()
+            )
+            }
+          </Grid>
+        </Grid>
       <Footer />
     </div>
   );

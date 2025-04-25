@@ -31,21 +31,24 @@ const ProductCard = ({ product, handleAddToCart }) => {
       <CardMedia
         sx={{ height: 200 }}
         component="img"
-        image={product.image}
-        title={product.name}
+        src={product.image}
+        alt={product.name}
       />
       <CardContent>
-        <Typography>
+        <Typography color="primary" variant="h5">
           {product.name}
         </Typography>
-        <Typography >
+        <Typography color="text-secondary" variant="subtitle2">
+          {product.category}
+        </Typography>
+        <Typography color="text-secondary" variant="subtitle2">
           ${product.cost}
         </Typography>
         <Rating name="half-rating-read" defaultValue={2.5} precision={0.5} readOnly />
       </CardContent>
 
       <CardActions>
-        <Button variant="contained">ADD TO CART</Button>
+        <Button onClick={handleAddToCart} className="card-button" role="button" variant="contained">ADD TO CART</Button>
       </CardActions>
     </Card>
   );
